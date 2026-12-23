@@ -41,3 +41,69 @@
 - 公版的共用元件清單
 
 如果你要的話，也可以一併做建立頁面的 skill。
+
+
+做好 skill 之後，Spec Kit 本身的檔案只需要調整三個：constitution、plan 範本 override、tasks 範本 override。另外有兩個 Copilot 指令檔也建議順手補一句。Spec Kit 管理的 `.github/skills/speckit-*` 不用改，也不應該改。
+
+## 先決定一個分工原則
+
+公版的詳細內容只放在一個地方，其他檔案都只寫「去哪裡看」：
+
+- **skill（`.github/skills/new-frontend-page/SKILL.md`）**：放「怎麼做」，也就是建立頁面的步驟。
+- **公版指南（`docs/frontend/公版指南.md`）**：放「規則是什麼」，包括畫面類型、標竿頁、必用元件和檢查清單。
+- **constitution、範本、指令檔**：只寫指向上面兩份的參照。
+
+這樣公版改版時，只要改 skill 和指南，不會出現好幾份規則內容不一致的情況。
+
+## 需要調整的檔案
+
+| 檔案 | 調整內容 | 作用 |
+|---|---|---|
+| **constitution.md** | 新增一條原則：新前端畫面必須用 `new-frontend-page` skill 建立骨架並依公版指南實作；偏離公版要在 Complexity Tracking 說明理由。修改後依 Governance 升版並送審。 | `/speckit-plan` 的 Constitution Check 和 `/speckit-analyze` 會據此檢查 |
+| **plan 範本 override** | Constitution Check 表格加一列；新增「前端公版對照」段落（見下方） | plan 階段就先確定畫面類型和 skill 要用的參數 |
+| **tasks 範本 override** | 前端的第一個任務固定為「依 skill 建立骨架」；驗證任務加上「與公版比對」 | implement 階段會照順序執行 |
+| frontend.instructions.md | 加一句：「新頁面一律先依 `new-frontend-page` skill 建立骨架」 | 不走 Spec Kit、直接請 Copilot 開新畫面時也適用 |
+| copilot-instructions.md | 在「與 Spec Kit 的關係」補一行，說明這個 skill 的用途 | 同上 |
+
+spec 範本不用改。依 Spec Kit 的設計，spec 只描述「做什麼、為什麼」，用哪種畫面公版屬於 plan 階段要決定的技術選擇。
+
+## plan 範本要加的段落
+
+```markdown
+## 前端公版對照（不涉及新前端畫面則刪除本段）
+
+- 畫面類型（依 docs/frontend/公版指南.md）：[查詢＋清單 / 維護頁 / …]
+- 標竿頁：[實際檔案路徑]
+- 建立方式：new-frontend-page skill，參數：頁面名稱 [frmXxx]、Controller [XxxController]、畫面類型 [ ]
+- 使用的共用元件：[ ]
+- 偏離公版之處：[無 / 說明理由，並列入 Complexity Tracking]
+```
+
+Constitution Check 表格加一列：
+
+```markdown
+| 9 前端公版 | 新畫面以 skill 建立骨架；畫面類型與標竿頁已指定；偏離處已說明（不涉及則填「不適用」） | | | |
+```
+
+## tasks 範本要加的任務範例
+
+```markdown
+- [ ] T010 [US1] 依 .github/skills/new-frontend-page/SKILL.md 建立頁面骨架（頁面：frmXxx，畫面類型：[ ]，標竿頁：[ ]）於 RiskMaster_Web/Views/Xxx/frmXxx.aspx、RiskMaster_Web/Scripts/View/frmXxx.tsx、RiskMaster_Web/Controllers/XxxController.cs
+  - 依賴: T00x
+  - 驗收: 檔案結構與標竿頁一致；建置成功
+  - 對應: FR-00x
+- [ ] T0XX [US1] 驗證：依公版指南的檢查清單逐項比對畫面
+  - 依賴: [實作任務]
+  - 驗收: 檢查清單全部通過，或偏離處與 plan 記錄一致
+  - 對應: Principle 9
+  - 類型: 新行為
+```
+
+任務描述裡**寫 SKILL.md 的檔案路徑，不要只寫 `/new-frontend-page`**。`/speckit-implement` 執行時，Copilot 不一定會在中途呼叫另一個 skill，但寫明檔案路徑，它就會去讀那份檔案並照著步驟做，這樣比較可靠。
+
+## 兩個注意事項
+
+- **skill 名稱不要用 `speckit-` 開頭。** 避免跟 Spec Kit 管理的 skills 混淆，升級時也比較不會被動到。
+- **先做好 skill，再改範本。** 範本裡的 skill 名稱、參數名稱和畫面類型名稱，要跟 skill 實際的寫法完全一致，否則 `/speckit-analyze` 檢查時會對不上。
+
+做好之後，可以在 `verify-ai-setup` skill 裡加一個檢查段落，確認 constitution、範本、指南和 skill 之間的名稱與參數一致。
